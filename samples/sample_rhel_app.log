@@ -1,0 +1,68 @@
+2026-12-10 08:14:01,102 INFO  [sepa-settlement-worker] [req-88a011] Starting PSD2 batch reconciliation job batch_id=SEPA-2026-1210-01
+2026-12-10 08:14:01,445 INFO  [auth-gateway] [req-88a012] OAuth2 token introspection succeeded client_id=wealth-portal-eu latency_ms=14
+2026-12-10 08:14:02,019 WARN  [rate-limiter] [req-88a013] Elevated request burst from ip=10.42.19.204 bucket=transfer_init count=87/100
+2026-12-10 08:14:03,210 ERROR [sepa-settlement-worker] [req-88a014] SEPA Instant settlement rejected due to upstream PostgreSQL pool exhaustion (tx_id=TX-99481201, iban_last4=8841)
+Traceback (most recent call last):
+  File "/opt/finguard/services/settlement/worker.py", line 142, in process_instant_transfer
+    conn = self._db_pool.acquire(timeout_ms=2500)
+  File "/opt/finguard/core/db/pool.py", line 89, in acquire
+    raise PoolExhaustedError("Active connections (50/50) exceeded wait timeout 2500ms on pg-primary-eu-central-1:5432")
+core.db.exceptions.PoolExhaustedError: Active connections (50/50) exceeded wait timeout 2500ms on pg-primary-eu-central-1:5432
+2026-12-10 08:14:04,005 INFO  [audit-ledger] [req-88a015] Immutable ledger checkpoint committed block_seq=4410982
+2026-12-10 08:14:05,612 ERROR [sepa-settlement-worker] [req-88a019] SEPA Instant settlement rejected due to upstream PostgreSQL pool exhaustion (tx_id=TX-99481245, iban_last4=1029)
+Traceback (most recent call last):
+  File "/opt/finguard/services/settlement/worker.py", line 142, in process_instant_transfer
+    conn = self._db_pool.acquire(timeout_ms=2500)
+  File "/opt/finguard/core/db/pool.py", line 89, in acquire
+    raise PoolExhaustedError("Active connections (50/50) exceeded wait timeout 2500ms on pg-primary-eu-central-1:5432")
+core.db.exceptions.PoolExhaustedError: Active connections (50/50) exceeded wait timeout 2500ms on pg-primary-eu-central-1:5432
+2026-12-10 08:14:07,118 CRITICAL [hsm-crypto-signer] [req-88a024] mTLS PKCS#11 signing session aborted: HSM slot 0x02 unreachable on vault-hsm-fra-01.internal:9443
+java.security.ProviderException: PKCS11 session token timed out after 3000ms (CKR_DEVICE_ERROR)
+	at sun.security.pkcs11.Session.checkState(Session.java:148)
+	at com.finguard.security.HsmPayloadSigner.signSepaPain001(HsmPayloadSigner.java:217)
+	at com.finguard.gateway.PaymentDispatcher.dispatch(PaymentDispatcher.java:94)
+Caused by: javax.net.ssl.SSLHandshakeException: Remote host terminated the handshake during mTLS client-cert verification
+	at sun.security.ssl.SSLSocketImpl.handleEOF(SSLSocketImpl.java:1714)
+	at com.finguard.security.HsmTransport.openChannel(HsmTransport.java:63)
+2026-12-10 08:14:08,330 INFO  [kyc-screening] [req-88a029] Sanctions check cleared customer_id=CUST-771204 locale=de_DE
+2026-12-10 08:14:09,884 EXCEPTION [kyc-screening] [req-88a031] Unhandled UnicodeDecodeError while normalizing German beneficiary name for customer_id=CUST-883910
+Traceback (most recent call last):
+  File "/opt/finguard/services/kyc/normalizer.py", line 64, in normalize_beneficiary_payload
+    decoded = raw_bytes.decode("ascii")
+UnicodeDecodeError: 'ascii' codec can't decode byte 0xc3 in position 11: ordinal not in range(128) [beneficiary='Jürgen Großmann-Müller']
+2026-12-10 08:14:11,120 INFO  [health-probe] [req-88a034] Readiness check /healthz 200 OK node=rhel9-prod-app-03
+2026-12-10 08:14:12,404 ERROR [sepa-settlement-worker] [req-88a038] SEPA Instant settlement rejected due to upstream PostgreSQL pool exhaustion (tx_id=TX-99481302, iban_last4=4419)
+Traceback (most recent call last):
+  File "/opt/finguard/services/settlement/worker.py", line 142, in process_instant_transfer
+    conn = self._db_pool.acquire(timeout_ms=2500)
+  File "/opt/finguard/core/db/pool.py", line 89, in acquire
+    raise PoolExhaustedError("Active connections (50/50) exceeded wait timeout 2500ms on pg-primary-eu-central-1:5432")
+core.db.exceptions.PoolExhaustedError: Active connections (50/50) exceeded wait timeout 2500ms on pg-primary-eu-central-1:5432
+2026-12-10 08:14:15,092 EXCEPTION [kyc-screening] [req-88a045] Unhandled UnicodeDecodeError while normalizing German beneficiary name for customer_id=CUST-901122
+Traceback (most recent call last):
+  File "/opt/finguard/services/kyc/normalizer.py", line 64, in normalize_beneficiary_payload
+    decoded = raw_bytes.decode("ascii")
+UnicodeDecodeError: 'ascii' codec can't decode byte 0xc3 in position 11: ordinal not in range(128) [beneficiary='Bärbel Schäfer-Öztürk']
+2026-12-10 08:14:17,774 ERROR [waf-audit-engine] [req-88a051] Upstream GraphQL schema validator crashed on deeply nested query depth=64 client_ip=185.220.101.44
+Traceback (most recent call last):
+  File "/opt/finguard/gateway/graphql/validator.py", line 203, in enforce_depth_limit
+    return self._walk_ast(node.selection_set, current_depth + 1)
+  File "/opt/finguard/gateway/graphql/validator.py", line 209, in _walk_ast
+    raise QueryComplexityExceededError("Query depth 64 exceeded maximum configured threshold 12")
+gateway.graphql.errors.QueryComplexityExceededError: Query depth 64 exceeded maximum configured threshold 12
+2026-12-10 08:14:19,500 CRITICAL [hsm-crypto-signer] [req-88a058] mTLS PKCS#11 signing session aborted: HSM slot 0x02 unreachable on vault-hsm-fra-01.internal:9443
+java.security.ProviderException: PKCS11 session token timed out after 3000ms (CKR_DEVICE_ERROR)
+	at sun.security.pkcs11.Session.checkState(Session.java:148)
+	at com.finguard.security.HsmPayloadSigner.signSepaPain001(HsmPayloadSigner.java:217)
+	at com.finguard.gateway.PaymentDispatcher.dispatch(PaymentDispatcher.java:94)
+Caused by: javax.net.ssl.SSLHandshakeException: Remote host terminated the handshake during mTLS client-cert verification
+	at sun.security.ssl.SSLSocketImpl.handleEOF(SSLSocketImpl.java:1714)
+	at com.finguard.security.HsmTransport.openChannel(HsmTransport.java:63)
+2026-12-10 08:14:22,901 ERROR [sepa-settlement-worker] [req-88a063] SEPA Instant settlement rejected due to upstream PostgreSQL pool exhaustion (tx_id=TX-99481399, iban_last4=7730)
+Traceback (most recent call last):
+  File "/opt/finguard/services/settlement/worker.py", line 142, in process_instant_transfer
+    conn = self._db_pool.acquire(timeout_ms=2500)
+  File "/opt/finguard/core/db/pool.py", line 89, in acquire
+    raise PoolExhaustedError("Active connections (50/50) exceeded wait timeout 2500ms on pg-primary-eu-central-1:5432")
+core.db.exceptions.PoolExhaustedError: Active connections (50/50) exceeded wait timeout 2500ms on pg-primary-eu-central-1:5432
+2026-12-10 08:14:25,004 INFO  [sepa-settlement-worker] [req-88a070] Circuit breaker tripped for pool=pg-primary-eu-central-1 cooldown_sec=30
