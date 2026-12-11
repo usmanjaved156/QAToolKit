@@ -9,6 +9,7 @@ Commands:
 
 from __future__ import annotations
 
+import contextlib
 import subprocess
 import sys
 from enum import StrEnum
@@ -44,6 +45,16 @@ app = typer.Typer(
     add_completion=False,
     no_args_is_help=True,
 )
+def _configure_utf8_stdio() -> None:
+    """Ensure Windows legacy cp1252 pipes/consoles emit UTF-8 without crashing on ẞ/emojis."""
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if callable(reconfigure):
+            with contextlib.suppress(OSError, ValueError):
+                reconfigure(encoding="utf-8", errors="replace")
+
+
+_configure_utf8_stdio()
 console = Console()
 
 
