@@ -1,8 +1,8 @@
 """Streamlit Visual Dashboard for QA-Kit (Daily QA Productivity Toolkit).
 
 Wraps the exact core Python modules (`qakit.log_analyzer`, `qakit.jira_formatter`,
-and `qakit.data_generator`) with zero duplicated business logic so non-technical testers,
-QA leads, and technical recruiters can explore both workflows visually in seconds.
+and `qakit.data_generator`) with zero duplicated business logic so QA engineers,
+exploratory testers, and product teams can run both workflows visually in seconds.
 """
 
 from __future__ import annotations

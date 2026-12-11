@@ -2,38 +2,86 @@
 
 # 🛡️ QA-Kit — Daily QA & SDET Productivity Toolkit
 
-**Enterprise Python 3.11+ developer & QA productivity suite for constant-memory Server Log & Stack Trace Triage, one-click JIRA Bug Ticket Markdown Exporting, German-Locale (`de_DE` / ISO 13616 Mod-97 IBAN) Test Data, and Safe OWASP Top-10 Validation Payloads.**
+**Open-source Python 3.11+ developer & QA productivity toolkit for constant-memory Server Log & Stack Trace Triage, one-click JIRA Bug Ticket Markdown Exporting, German-Locale (`de_DE` / ISO 13616 Mod-97 IBAN) Test Data, and Safe OWASP Top-10 Validation Payloads.**
 
 [![QA-Kit CI](https://github.com/usmanjaved156/QAToolKit/actions/workflows/ci.yml/badge.svg)](https://github.com/usmanjaved156/QAToolKit/actions/workflows/ci.yml)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%20%7C%203.12%20%7C%203.13-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![CLI: Typer + Rich](https://img.shields.io/badge/CLI-Typer%20%2B%20Rich-009485)](https://typer.tiangolo.com/)
 [![Web UI: Streamlit](https://img.shields.io/badge/Web_UI-Streamlit-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io/)
-[![Coverage: 99%+](https://img.shields.io/badge/Coverage-99.6%25-brightgreen)](./tests)
+[![Coverage: 99%+](https://img.shields.io/badge/Coverage-99.4%25-brightgreen)](./tests)
 [![Code Style: Ruff](https://img.shields.io/badge/Linter-Ruff-D7FF64?logo=ruff&logoColor=black)](https://docs.astral.sh/ruff/)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](./CONTRIBUTING.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 
 </div>
 
 ---
 
-## 1. Why QA-Kit Exists (Real Enterprise Fintech & Cybersecurity QA Pain Points)
+## 📋 Agenda / Table of Contents
 
-During day-to-day testing of European payment gateways, RHEL microservices, and security boundaries, QA and SDET engineers lose hours on two repetitive manual bottlenecks:
-
-1. **Noisy Multi-Line Server Logs -> Consistent JIRA Bug Reports:** Sifting through 100MB+ RHEL/JVM/Python `.log` files where a single database pool timeout or HSM mTLS failure emits hundreds of duplicate stack traces with changing `tx_id`, `req_id`, UUIDs, or customer names — and then manually formatting reproduction context, occurrence counts, and time windows into JIRA.
-2. **Ad-Hoc Localization, Financial & Security Sanity Payloads:** Hand-crafting test CSV/JSON payloads that systematically cover **German localization edge cases (`ä, ö, ü, Ä, Ö, Ü, ß, ẞ`, NFD vs. NFC)**, mathematically valid **ISO 13616 Mod-97 German IBANs (`DEkk...`)**, **SEPA / ISO 20022 boundary values**, and **safe, non-destructive OWASP Top-10 input-validation probes** (SQLi, XSS, path traversal, CRLF, SSRF, 4KB oversized payloads).
-
-**QA-Kit** solves both workflows through **one strictly typed Python core** exposed simultaneously as a fast **`qakit` CLI (`Typer` + `Rich`)** and a zero-config **`Streamlit` visual workbench**.
+1. [Abstract](#1-abstract)
+2. [Executive Summary](#2-executive-summary)
+3. [Problem Statement](#3-problem-statement)
+4. [Proposed Solution](#4-proposed-solution)
+5. [System Architecture & Repository Structure](#5-system-architecture--repository-structure)
+6. [Live Visual Workbench & CLI Screenshots](#6-live-visual-workbench--cli-screenshots)
+7. [Quickstart & Usage Instructions](#7-quickstart--usage-instructions)
+8. [Release Milestones (Git Tags)](#8-release-milestones-git-tags)
+9. [What's for the Future (Roadmap)](#9-whats-for-the-future-roadmap)
+10. [Contributing & Community Help](#10-contributing--community-help)
+11. [License](#11-license)
 
 ---
 
-## 2. System Architecture & Module Separation
+## 1. Abstract
 
-Core domain logic (`log_analyzer.py`, `jira_formatter.py`, `data_generator.py`) has **zero coupling** to terminal or UI frameworks (`cli.py`, `app.py`), guaranteeing 99%+ unit-test coverage and clean library reuse inside automated Pytest/Playwright pipelines.
+**QA-Kit** is a lightweight, strictly typed Python 3.11+ engineering utility designed to eliminate repetitive manual log triage and test-data preparation tasks across enterprise backend, fintech, and cybersecurity testing workflows. By decoupling pure core domain engines (`log_analyzer`, `jira_formatter`, and `data_generator`) from thin presentation layers (`Typer` + `Rich` CLI and a `Streamlit` visual workbench), QA-Kit enables engineers to stream-analyze multi-megabyte Linux/JVM/Python server logs into deduplicated JIRA bug reports and synthesize deterministic boundary, `de_DE` localization, ISO 13616 Mod-97 IBAN, and non-destructive OWASP Top-10 validation datasets in seconds.
+
+---
+
+## 2. Executive Summary
+
+| Capability Pillar | What QA-Kit Delivers |
+| :--- | :--- |
+| **Streaming Log & Stack Trace Triage** | Constant-memory (`O(1)`) Python generator pipeline that parses Linux/RHEL, Python, and Java stack traces (`ERROR`, `CRITICAL`, `FATAL`, `EXCEPTION`) without loading 100MB+ files into RAM. |
+| **Root-Cause Deduplication & JIRA Export** | Masks volatile tokens (`tx_id`, `req_id`, UUIDs, IPv4 addresses, hex pointers, customer identifiers), computes deterministic SHA-256 fingerprints, tracks occurrence counts & first/last timestamps, and exports copy-paste **JIRA Bug Ticket Markdown**. |
+| **Fintech, `de_DE` & Safe OWASP Datasets** | Generates reproducible CSV and UTF-8 JSON datasets covering mathematically valid & negative **ISO 13616 Mod-97 German IBANs (`DEkk...`)**, SEPA/ISO 20022 boundary values, German Unicode/umlaut edge cases (`ä, ö, ü, Ä, Ö, Ü, ß, ẞ`, NFD/NFC), and inert OWASP Top-10 input-validation probes. |
+| **Dual Developer & Visual Interfaces** | Installable via `pip install -e .` as a fast terminal CLI (`qakit analyze-logs`, `qakit gen-data`) or launched as a zero-config browser UI (`qakit ui`). |
+| **Production Code Quality** | 99.4%+ Pytest branch coverage, strict PEP 561 type annotations (`py.typed`), Ruff static analysis, and automated Ubuntu + Windows matrix CI via GitHub Actions. |
+
+---
+
+## 3. Problem Statement
+
+In day-to-day backend, payment-gateway, and security quality assurance, engineers repeatedly encounter two high-friction operational bottlenecks:
+
+1. **High-Noise Server Logs Delay Root-Cause Triage:**
+   - A single infrastructure fault (such as PostgreSQL connection pool exhaustion, an expired HSM mTLS certificate, or a UTF-8 decoding bug) often produces hundreds or thousands of multi-line stack traces across massive `.log` artifacts.
+   - Because each log entry carries unique runtime tokens (`req-88a014`, `tx_id=TX-99481201`, timestamps, or client IPs), naive text searches treat identical failures as separate events, forcing testers to manually count occurrences, identify time windows, and format JIRA tickets by hand.
+2. **Fragmented & Inconsistent Edge-Case Test Data:**
+   - Manually assembling CSV/JSON payloads for API and UI validation frequently misses critical domain edge cases: ISO 13616 Mod-97 IBAN checksum validation, SEPA Instant `100,000.00 EUR` ceilings, ISO 20022 140-character remittance boundaries, German diacritics (`ä, ö, ü, ß`, capital `ẞ`, macOS NFD decomposed umlauts), and safe OWASP input-sanitization checks.
+   - Copy-pasting raw security payloads from untrusted web sources risks introducing destructive statements (`DROP TABLE`) or external callbacks into shared staging environments.
+
+---
+
+## 4. Proposed Solution
+
+**QA-Kit** unifies both workflows under a clean, modular Python package:
+
+- **Generator-Based Log Streaming (`src/qakit/log_analyzer.py`):** Streams log files line-by-line with fault-tolerant UTF-8 decoding, buffers only active target stack traces, normalizes volatile runtime identifiers, and aggregates incidents into deterministic `ErrorCluster` objects ordered by severity and frequency.
+- **Automated JIRA Ticket Synthesis (`src/qakit/jira_formatter.py`):** Converts deduplicated clusters directly into structured JIRA Markdown containing issue priority, service/component metadata, occurrence frequency, correlation IDs, reproduction steps, expected vs. actual behavior, and representative stack trace blocks.
+- **Deterministic Multi-Profile Data Engine (`src/qakit/data_generator.py`):** Uses seeded PRNGs (`--seed 42`) to produce reproducible positive and negative test records across four specialized profiles (`fintech`, `boundary`, `german_locale`, `owasp`) with strict non-destructive safety guarantees and lossless UTF-8 CSV/JSON serialization.
+- **One Core, Two Interfaces (`cli.py` & `app.py`):** Terminal power users and CI pipelines run `qakit` commands directly, while exploratory testers and stakeholders inspect log clusters and download datasets visually through Streamlit.
+
+---
+
+## 5. System Architecture & Repository Structure
+
+Core domain logic (`log_analyzer.py`, `jira_formatter.py`, `data_generator.py`) has **zero coupling** to CLI or Web UI frameworks (`cli.py`, `app.py`), enabling 99%+ unit-test branch coverage and direct Python API import inside automated test suites.
 
 ```mermaid
 flowchart TB
-  subgraph Inputs["Inputs & Developer Triggers"]
+  subgraph Inputs["Inputs & Triggers"]
     LOG["Linux / RHEL / JVM / Python .log Files\n(100MB+ Constant-Memory Generator Stream)"]
     PRM["Dataset Profile & Deterministic Seed\n(all • fintech • boundary • german_locale • owasp)"]
   end
@@ -64,7 +112,7 @@ flowchart TB
   GEN --> DAT
 ```
 
-### Repository Structure
+### Directory Layout
 
 ```text
 QAToolKit/
@@ -88,13 +136,14 @@ QAToolKit/
 │   ├── test_cli.py                  # End-to-end CLI integration tests (CliRunner)
 │   ├── test_data_generator.py       # Mod-97 IBAN, umlaut/NFD, OWASP safety & CSV/JSON round-trip tests
 │   └── test_log_analyzer.py         # Multiline stack trace, deduplication & 50k-line streaming tests
+├── CONTRIBUTING.md                  # Contributor setup, coding standards & PR workflow
 ├── LICENSE                          # MIT License
 └── pyproject.toml                   # PEP 621 packaging, `qakit` entrypoint, Ruff & Pytest config
 ```
 
 ---
 
-## 3. Live Visual Workbench & CLI Screenshots
+## 6. Live Visual Workbench & CLI Screenshots
 
 ### Streamlit Web UI — Streaming Server Log Triage & Live JIRA Ticket Preview
 ![Streamlit Server Log Analyzer & JIRA Exporter](docs/screenshots/01-streamlit-log-analyzer.png)
@@ -110,10 +159,10 @@ QAToolKit/
 
 ---
 
-## 4. Quickstart & Usage Instructions (Linux, macOS, WSL & Windows)
+## 7. Quickstart & Usage Instructions
 
 ### Prerequisites
-- **Python** `>= 3.11` (tested on Python 3.11, 3.12 & 3.13)
+- **Python** `>= 3.11` (tested on Python 3.11, 3.12 & 3.13 across Linux, macOS, WSL, and Windows)
 
 ### Step 1 — Clone, Create Virtual Environment & Install (`pip install -e .`)
 
@@ -134,17 +183,17 @@ python -m pip install --upgrade pip
 pip install -e ".[dev]"
 ```
 
-> **Note:** For a minimal CLI-only install without Streamlit or test dependencies, run `pip install -e .` (or `pip install -e ".[ui]"` for CLI + Streamlit Web UI).
+> **Tip:** For a minimal CLI-only installation without Streamlit or test dependencies, run `pip install -e .` (or `pip install -e ".[ui]"` for CLI + Streamlit Web UI).
 
 ---
 
-### Step 2 — Workflow 1: Analyze Server Logs & Export Copy-Paste JIRA Bug Tickets
+### Step 2 — Analyze Server Logs & Export Copy-Paste JIRA Bug Tickets
 
 ```bash
 # 1. Analyze the included RHEL fintech/HSM sample log and export JIRA Markdown
 qakit analyze-logs samples/sample_rhel_app.log --output output/jira_triage.md
 
-# 2. Filter only CRITICAL incidents, attach custom release metadata & preview JIRA Markdown in terminal
+# 2. Filter only CRITICAL incidents, attach release metadata & preview JIRA Markdown in terminal
 qakit analyze-logs samples/sample_rhel_app.log \
   --min-severity CRITICAL \
   --env "Production-EU / RHEL 9.4 (Frankfurt)" \
@@ -190,7 +239,7 @@ Caused by: javax.net.ssl.SSLHandshakeException: Remote host terminated the hands
 
 ---
 
-### Step 3 — Workflow 2: Generate Fintech, German-Locale & Safe OWASP Test Datasets
+### Step 3 — Generate Fintech, German-Locale & Safe OWASP Test Datasets
 
 ```bash
 # 1. Generate all 4 test suites combined (SEPA Fintech + Boundary + German Locale + Safe OWASP) as UTF-8 JSON
@@ -231,41 +280,56 @@ streamlit run src/qakit/app.py
 
 ```bash
 # Run Ruff linter
-ruff check src tests
+ruff check src tests scripts
 
-# Run Pytest suite with 90%+ branch coverage gate (achieves 99.6% coverage)
+# Run Pytest suite with 90%+ branch coverage gate (achieves 99.4%+ coverage)
 pytest --cov=qakit --cov-report=term-missing
 ```
 
 ---
 
-## 5. Git Release Tags (Phased Engineering Progression)
+## 8. Release Milestones (Git Tags)
 
-- `v0.1.0-phase1` — Architecture design, PEP 621 `pyproject.toml`, typed package skeleton & realistic RHEL fintech/HSM sample log
+- `v0.1.0-phase1` — Package architecture, PEP 621 `pyproject.toml`, typed skeleton & RHEL fintech/HSM sample log
 - `v0.2.0-phase2` — Constant-memory generator log analyzer, SHA-256 error deduplicator & JIRA Bug Ticket Markdown exporter
 - `v0.3.0-phase3` — ISO 13616 Mod-97 German IBAN, Boundary Value, `de_DE` Unicode/umlaut & safe OWASP payload generator (CSV/JSON)
 - `v0.4.0-phase4` — `Typer` + `Rich` CLI, `Streamlit` Web UI dashboard & cross-OS GitHub Actions CI matrix
-- `v1.0.0` — Complete portfolio release with high-DPI CLI/UI screenshots, architectural documentation & future roadmap
+- `v1.0.0` — Stable public release with CLI/UI screenshots, documentation & contributor guide
 
 ---
 
-## 6. Future Roadmap (What Can Be Added Next)
+## 9. What's for the Future (Roadmap)
 
-- **Direct JIRA Cloud & GitHub Issues REST Sync:** Optional `--push-jira` integration using Atlassian REST API v3 (with fingerprint check against existing open issues to auto-comment occurrence spikes instead of filing duplicate tickets).
-- **JSON Lines (JSONL) / OpenTelemetry & Journald Parsers:** Pluggable log adapter supporting structured JSON/ECS logs (Datadog, ELK, Loki) and compressed `.log.gz` / `.zst` archives directly in the streaming generator.
-- **OAS 3.1 / OpenAPI Schema-Driven Fuzzing:** Ingest an `openapi.yaml` specification and automatically bind QA-Kit's `boundary`, `german_locale`, and `owasp` probes to every string, IBAN, and monetary property per endpoint.
-- **PII / GDPR Log Redaction Mode (`--redact-gdpr`):** Pre-mask IBANs, emails, JWTs, and German national tax IDs (`Steuer-ID`) before attaching stack trace snippets to external bug trackers.
-- **Docker Container & Pre-Commit / CI Gate Mode:** Publish a slim `ghcr.io` container image and `--fail-on CRITICAL` exit-code flag so CI/CD post-deployment smoke stages fail automatically if new unhandled server exceptions appear.
-
----
-
-## 7. CV / Resume Bullet Points (Tailored for German QA / SDET Roles)
-
-- **Architected QA-Kit (Python 3.11+, Typer/Rich CLI & Streamlit):** Built an internal QA/SDET productivity toolkit featuring an `O(1)` generator-based Linux/JVM/Python server log analyzer that deduplicates multi-line stack traces via SHA-256 root-cause fingerprinting and exports structured JIRA Bug Tickets in Markdown, cutting post-run log triage time from ~30 minutes to seconds.
-- **Automated `de_DE` Fintech & OWASP Test Data Generation:** Engineered a deterministic CSV/JSON test data engine generating ISO 13616 Mod-97 German IBANs (`DEkk`), SEPA Instant & ISO 20022 boundary values, German Unicode/localization edge cases (`ä, ö, ü, ß, ẞ`, NFD/NFC), and non-destructive OWASP Top-10 validation probes, backed by **99.6% Pytest branch coverage**, Ruff static linting, and cross-platform GitHub Actions CI.
+- **Direct JIRA Cloud & GitHub Issues REST Sync (`--push-jira`):** Optional Atlassian REST API v3 & GitHub Issues integration that queries existing open issue fingerprints to append occurrence spikes instead of filing duplicate tickets.
+- **Structured JSONL / OpenTelemetry & Compressed Log Support:** Pluggable parsers for JSON Lines (ELK, Datadog, Grafana Loki), `journald` exports, and direct streaming of `.log.gz` / `.zst` archives.
+- **OpenAPI 3.1 Schema-Driven Payload Binding:** Parse an `openapi.yaml` contract and automatically map QA-Kit's `boundary`, `german_locale`, and `owasp` test vectors onto endpoint request bodies and query parameters.
+- **GDPR / PII Redaction Mode (`--redact-pii`):** Automatically scrub IBANs, email addresses, JWT bearer tokens, and national tax IDs before exporting log snippets to external bug trackers.
+- **CI Quality-Gate Exit Codes & Container Image:** Publish an official `ghcr.io` Docker image and add `--fail-on CRITICAL` exit codes so post-deployment smoke pipelines fail automatically on newly introduced server exceptions.
 
 ---
 
-## 8. License
+## 10. Contributing & Community Help
+
+Contributions, bug reports, new log-format adapters, and localization/security test profiles are warmly welcome! Please see [CONTRIBUTING.md](./CONTRIBUTING.md) for full details.
+
+### Ways You Can Contribute
+- **New Log Adapters:** Add regex/JSONL parsers for Nginx, Envoy, Spring Boot JSON, Kubernetes pod logs, or Windows Event exports in `src/qakit/log_analyzer.py`.
+- **Additional Country & IBAN Locales:** Extend `src/qakit/data_generator.py` with ISO 13616 IBAN generators and localization edge cases for `fr_FR`, `nl_NL`, `es_ES`, `pl_PL`, or `ja_JP`.
+- **Issue Tracker Exporters:** Add Linear, Azure DevOps Work Item, or GitLab Issue Markdown templates alongside `src/qakit/jira_formatter.py`.
+
+### Quick Contributor Workflow
+1. **Fork & Branch:** Fork the repo and create a feature branch (`git checkout -b feat/jsonl-log-adapter`).
+2. **Install Dev Environment:** Run `pip install -e ".[dev]"`.
+3. **Keep Core & UI Decoupled:** Place domain logic inside `src/qakit/` core modules with full Python 3.11+ type hints, and keep `cli.py` / `app.py` as thin wrappers.
+4. **Safety Policy for Security Payloads:** Any new `owasp` probes **must** remain 100% non-destructive (no destructive SQL DDL/DML, no external callbacks, no exploit payloads).
+5. **Verify Quality Gates Before Opening a PR:**
+   ```bash
+   ruff check src tests scripts
+   pytest --cov=qakit --cov-report=term-missing
+   ```
+
+---
+
+## 11. License
 
 Released under the [MIT License](./LICENSE).
